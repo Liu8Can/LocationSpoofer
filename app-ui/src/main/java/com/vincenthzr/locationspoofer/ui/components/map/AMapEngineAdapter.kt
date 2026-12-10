@@ -37,10 +37,12 @@ class AMapControllerImpl(
         map.clear()
     }
 
-    /** 手绘取点：高德投影 fromScreenLocation 接收 PointF；地图未就绪时返回 null */
+    /** 手绘取点：高德投影 fromScreenLocation 接收的是整型 Point（不是 PointF），浮点坐标先截断 */
     override fun screenToLatLng(x: Float, y: Float): Pair<Double, Double>? {
         return try {
-            val latLng = map.projection.fromScreenLocation(android.graphics.PointF(x, y))
+            val latLng = map.projection.fromScreenLocation(
+                android.graphics.Point(x.toInt(), y.toInt())
+            )
             latLng?.let { it.latitude to it.longitude }
         } catch (_: Exception) {
             null
