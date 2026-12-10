@@ -93,6 +93,7 @@ internal fun LocationHooker.hookSystemBluetoothService(classLoader: ClassLoader)
     var scanServiceClass = SystemClassLocator.locate(
         SystemComponent.BLUETOOTH_SCAN_SERVICE, classLoader,
         apexJars = listOf(
+            "/apex/com.android.bt/javalib/service-bluetooth.jar",
             "/apex/com.android.btservices/javalib/service-bluetooth.jar",
             "/apex/com.android.bluetooth/javalib/service-bluetooth.jar"
         )

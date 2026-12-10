@@ -131,6 +131,7 @@ class FloatingJoystickService : Service(), LifecycleOwner, ViewModelStoreOwner, 
                         onPause = { motionController.pause() },
                         onResume = { motionController.resume() },
                         onPreset = { motionController.setSpeedPreset(it) },
+                        onAdjustSpeed = { motionController.adjustSpeed(it) },
                         onStartRecording = { motionController.startRecording() },
                         onStopRecording = { motionController.stopRecording() },
                         onSaveRecording = { name -> saveRecording(name) },
@@ -237,6 +238,7 @@ private fun FloatingJoystickOverlay(
     onPause: () -> Unit,
     onResume: () -> Unit,
     onPreset: (MotionController.SpeedPreset) -> Unit,
+    onAdjustSpeed: (Double) -> Unit,
     onStartRecording: () -> Unit,
     onStopRecording: () -> Unit,
     onSaveRecording: (String) -> Unit,
@@ -296,6 +298,7 @@ private fun FloatingJoystickOverlay(
 
         Joystick(enabled = state.joystickEnabled, palette = palette, onJoystick = onJoystick)
         SpeedSegments(state, palette, onPreset)
+        SpeedTrim(state, palette, onAdjustSpeed)
         ActionTabs(state, palette, onPause, onResume, onStartRecording, onStopRecording, onCollapse = { collapsed = true })
     }
 }
@@ -445,6 +448,47 @@ private fun SpeedSegments(state: MotionController.State, palette: Palette, onPre
                 )
             }
         }
+    }
+}
+
+/** 速度微调：加减按钮 + 当前速度读数，比整档切换更适合精细调速 */
+@Composable
+private fun SpeedTrim(state: MotionController.State, palette: Palette, onAdjust: (Double) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        TrimButton("\u2212", palette, state.active) { onAdjust(-MotionController.SPEED_STEP_MS) }
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            Text(
+                text = "${(state.preset.speedMs * 10).roundToInt() / 10.0} m/s",
+                color = palette.textSecondary,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1
+            )
+        }
+        TrimButton("+", palette, state.active) { onAdjust(MotionController.SPEED_STEP_MS) }
+    }
+}
+
+@Composable
+private fun TrimButton(label: String, palette: Palette, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(width = 36.dp, height = 26.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(palette.variant)
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            color = if (enabled) AccentBlue else palette.textSecondary,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 

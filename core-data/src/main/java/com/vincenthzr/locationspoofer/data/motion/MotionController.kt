@@ -259,6 +259,15 @@ class MotionController(
         }
     }
 
+    /**
+     * 摇杆面板加减按钮：按 [SPEED_STEP_MS] 步进微调速度，结果落在"自定义"档位，
+     * 不改变当前档位名以外的任何会话状态（路线模式下的换挡逻辑复用 [setSpeedPreset]）。
+     */
+    fun adjustSpeed(deltaMs: Double) {
+        val next = (_state.value.preset.speedMs + deltaMs).coerceIn(MIN_SPEED_MS, MAX_SPEED_MS)
+        setSpeedPreset(SpeedPreset(CUSTOM_PRESET_NAME, next))
+    }
+
     fun startRecording() {
         val s = _state.value
         if (!s.active || s.recording) return
@@ -444,5 +453,15 @@ class MotionController(
             SpeedPreset("CYCLING", 5.5),
             SpeedPreset("DRIVING", 15.0)
         )
+
+        /** 加减按钮的档位名；界面据 name 找不到预设标签时回落为"自定义"文案 */
+        const val CUSTOM_PRESET_NAME = "CUSTOM"
+
+        /** 单次点击的速度步进（m/s） */
+        const val SPEED_STEP_MS = 0.2
+
+        /** 自定义速度上下限（m/s），避免按钮把速度调到 0 或离谱值 */
+        private const val MIN_SPEED_MS = 0.2
+        private const val MAX_SPEED_MS = 30.0
     }
 }
