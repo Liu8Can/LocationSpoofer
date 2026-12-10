@@ -20,7 +20,8 @@ class FreehandPathTest {
         assertEquals(raw.first(), kept.first())
         assertEquals(raw.last(), kept.last())
         assertTrue("抽稀后点数应明显少于原始 ${kept.size}", kept.size <= 12)
-        kept.zipWithNext().forEach { (a, b) ->
+        // 末点是手指抬起的位置，允许它离上一个保留点不足阈值；其余相邻点必须满足间距
+        kept.dropLast(1).zipWithNext().forEach { (a, b) ->
             assertTrue("相邻点间距不应小于间距阈值", GeoMath.distance(a, b) >= 1.0 - 1e-6)
         }
     }
@@ -62,10 +63,11 @@ class FreehandPathTest {
 
     @Test
     fun `build keeps a hand-drawn line usable for RoutePath`() {
-        // 模拟手指画一条 200 米、带 0.8 米抖动的线
+        // 手指抖动幅度要小于简化容差（1.5 米）：峰谷差 2×0.5=1.0 米会被当作噪声削掉；
+        // 若抖到 ±0.8（峰谷 1.6 米）就会超过容差，被当成真实走向保留下来，路线长度也随之变长。
         val raw = (0 until 200).map { i ->
             val base = east(i * 1.0)
-            val jitter = if (i % 2 == 0) 0.8 else -0.8
+            val jitter = if (i % 2 == 0) 0.5 else -0.5
             GeoMath.destination(base, 0.0, jitter)
         }
         val built = FreehandPath.build(raw)

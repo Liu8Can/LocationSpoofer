@@ -59,7 +59,9 @@ object FreehandPath {
             if (GeoMath.distance(kept.last(), points[i]) >= spacing) kept += points[i]
         }
         val last = points.last()
-        if (kept.size == 1 || GeoMath.distance(kept.last(), last) >= spacing) kept += last
+        // 末点代表手指抬起的位置，必须保留；它与上一个保留点重合时才跳过。
+        // 不按间距阈值判断末点：采样间距恰好等于阈值时，浮点误差会让"刚好 1.0 米"变成 0.999… 而被丢掉。
+        if (kept.last() != last) kept += last
         return kept
     }
 
