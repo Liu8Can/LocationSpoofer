@@ -93,6 +93,9 @@ android {
 
     buildTypes {
         debug {
+            // 与正式包共存：调试包换成 .debug 后缀，同一台设备上可同时安装官方包与本地构建
+            // （签名不同，改包名是唯一安全的共存方式；安装覆盖会因签名冲突失败）
+            applicationIdSuffix = ".debug"
             // 没配置发布密钥时回退到 debug 签名，保证新克隆仓库的人也能直接编译调试
             signingConfig = signingConfigs.getByName(if (hasReleaseKeystore) "release" else "debug")
             buildConfigField("String", "GOOGLE_MAPS_API_KEY", "\"$googleMapsApiKey\"")
