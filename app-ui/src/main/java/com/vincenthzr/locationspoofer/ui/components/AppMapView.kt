@@ -30,6 +30,12 @@ interface AppMapController {
     )
 
     fun addMarker(lat: Double, lng: Double, title: String, type: MarkerType): AppMapMarker
+    /**
+     * 屏幕坐标 → 地理坐标。手绘路线在地图上取点用：手指落点只有像素坐标，
+     * 必须借地图引擎的投影换算成经纬度，否则换图源就会画偏。
+     * 投影尚未就绪（地图还没渲染完）时返回 null，调用方跳过该点即可。
+     */
+    fun screenToLatLng(x: Float, y: Float): Pair<Double, Double>?
     fun animateCamera(lat: Double, lng: Double, zoom: Float? = null)
     fun fitBounds(points: List<Pair<Double, Double>>, padding: Int)
     fun fitBounds(

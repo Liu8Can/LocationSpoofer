@@ -53,6 +53,18 @@ class BaiduMapControllerImpl(
         map.clear()
     }
 
+    /** 手绘取点：百度投影只接受整型 Point，浮点坐标先截断 */
+    override fun screenToLatLng(x: Float, y: Float): Pair<Double, Double>? {
+        return try {
+            val latLng = map.projection.fromScreenLocation(
+                android.graphics.Point(x.toInt(), y.toInt())
+            )
+            latLng?.let { it.latitude to it.longitude }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     override fun addPolyline(points: List<Pair<Double, Double>>, colorInt: Int, width: Float) {
         if (points.size < 2) return
         val latLngList = points.map {

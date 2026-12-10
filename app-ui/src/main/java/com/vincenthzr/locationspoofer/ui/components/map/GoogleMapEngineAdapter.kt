@@ -54,6 +54,18 @@ class GMapControllerImpl(
         map.clear()
     }
 
+    /** 手绘取点：Google 投影同样只接受整型 Point */
+    override fun screenToLatLng(x: Float, y: Float): Pair<Double, Double>? {
+        return try {
+            val latLng = map.projection.fromScreenLocation(
+                android.graphics.Point(x.toInt(), y.toInt())
+            )
+            latLng?.let { it.latitude to it.longitude }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     override fun addPolyline(points: List<Pair<Double, Double>>, colorInt: Int, width: Float) {
         map.addPolyline(
             GPolylineOptions().color(colorInt).width(width).apply {

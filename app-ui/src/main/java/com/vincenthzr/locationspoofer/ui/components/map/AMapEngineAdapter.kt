@@ -37,6 +37,16 @@ class AMapControllerImpl(
         map.clear()
     }
 
+    /** 手绘取点：高德投影 fromScreenLocation 接收 PointF；地图未就绪时返回 null */
+    override fun screenToLatLng(x: Float, y: Float): Pair<Double, Double>? {
+        return try {
+            val latLng = map.projection.fromScreenLocation(android.graphics.PointF(x, y))
+            latLng?.let { it.latitude to it.longitude }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     override fun addPolyline(points: List<Pair<Double, Double>>, colorInt: Int, width: Float) {
         map.addPolyline(
             AMapPolylineOptions().color(colorInt).width(width).apply {
